@@ -1,0 +1,38 @@
+[project]
+name = "vlmx"
+version = "0.1.0"
+description = "Structured data extraction from images with a vision-language model served by vLLM, with schema validation and guardrails"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+dependencies = [
+  "openai>=1.30",
+  "pydantic>=2.7",
+  "pydantic-settings>=2.2",
+  "fastapi>=0.111",
+  "uvicorn[standard]>=0.29",
+  "python-multipart>=0.0.9",
+  "pillow>=10",
+]
+
+[project.optional-dependencies]
+ui = ["gradio>=4.30"]
+dev = ["pytest>=8", "ruff>=0.5", "httpx>=0.27"]
+
+[project.scripts]
+vlmx-api = "vlmx.api:run"
+vlmx-ui = "vlmx.ui:run"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/vlmx"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+ignore = ["B008"]  # FastAPI dependencies in defaults

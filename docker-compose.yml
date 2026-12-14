@@ -1,0 +1,34 @@
+services:
+  vllm:
+    image: vllm/vllm-openai:latest
+    command: >
+      --model ${VLM_MODEL} --max-model-len 16384 --gpu-memory-utilization 0.9
+      --limit-mm-per-prompt '{"image": 1}'
+    environment:
+      HF_TOKEN: ${HF_TOKEN:-}
+    volumes:
+      - ${HF_CACHE}:/root/.cache/huggingface
+    ipc: host
+    deploy:
+      resources:
+        reservations:
+          devices: [{ driver: nvidia, count: 1, capabilities: [gpu] }]
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "http://localhost:8000/health"]
+      interval: 30s
+      retries: 20
+
+  api:
+    build: .
+    env_file: .env
+    ports: ["8000:8000"]
+    depends_on:
+      vllm: { condition: service_healthy }
+
+  ui:
+    build: .
+    command: ["vlmx-ui"]
+    environment:
+      API_URL: http://api:8000
+    ports: ["7860:7860"]
+    depends_on: [api]
